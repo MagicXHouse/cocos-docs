@@ -38,17 +38,16 @@ Thermal Control has two loops: one **downgrades** (drop one tier when the frame 
 
 [![Downgrade loop](./images/flow-downgrade.png)](./images/flow-downgrade.png)
 
-*Every 20 seconds it averages the frame time; if the budget is exceeded by 10%, it drops one tier (frame rate first, then resolution) and then cools down for 10 seconds.
-A single frame over 3× the budget is recorded as 3×; fake frames longer than 1 second are discarded. When both levers reach the floor, no further action is taken except for a warning.*
+*The engine evaluates once per second. Once the sampling window holds enough valid foreground samples, it compares the window average with the current frame-time budget: if the budget is exceeded by `triggerPercent`, it drops one tier (frame rate first, then resolution) and cools down for `cooldownSeconds`. Single-frame samples are capped by `spikeCapFactor`; overlong fake frames (fixed engine threshold) are dropped. When both levers reach the floor, no further action is taken except for a warning. See [Configuration and Policy](./config.md) for the defaults.*
 
 **Upgrade loop**
 
 [![Upgrade loop](./images/flow-upgrade.png)](./images/flow-upgrade.png)
 
-*After a downgrade it waits 60 seconds, then probes one tier up and observes for 15 seconds: if the budget is still exceeded, the upgrade is reverted and the next probe is backed off (60→120→240→600 seconds); otherwise the new tier is kept.
+*After a downgrade it waits for `probeIntervalSeconds` before probing one tier up (counted from the downgrade, including the cooldown), then observes for `recoveryProbeSeconds`: if the budget is still exceeded, the upgrade is reverted and the next probe is backed off from `recoveryBackoffSeconds`, doubling per failure and capped by `recoveryBackoffMaxSeconds`; otherwise the new tier is kept.
 `enableAutoUpgrade` is off by default — the engine only downgrades unless it is enabled.*
 
-> The parenthesized values in the diagrams are defaults and match the `ThermalAutoPolicy` field names. All of them except the sampling window can be changed at runtime with `setAutoPolicy()`.
+> The diagrams label the `ThermalAutoPolicy` field names. The sampling window (`windowSeconds`) and the per-frame spike cap (`spikeCapFactor`) are construction-time parameters and cannot be changed at runtime; all other fields can be changed with `setAutoPolicy()`. See [Configuration and Policy](./config.md) for the defaults.
 
 ## Next steps
 

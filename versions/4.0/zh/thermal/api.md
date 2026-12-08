@@ -52,7 +52,7 @@ import { thermal } from 'cc';
 | `setScaleEnabled(enabled: boolean): void` | 运行时开关分辨率杠杆；禁用时还原原始缩放与 FSR |
 | `setFrameRateEnabled(enabled: boolean): void` | 运行时开关帧率杠杆；禁用时还原原始帧率 |
 | `setAutoMode(enabled: boolean): void` | 开关自动状态机；自动模式拒绝 `setTier` / `stepDown` / `stepUp`，且**不会**自动切成手动 |
-| `setAutoPolicy(policy: ThermalAutoPolicy): void` | 修改自动策略，支持部分字段；具体字段见[配置](./config.md) |
+| `setAutoPolicy(policy: ThermalAutoPolicy): void` | 修改自动策略，支持部分字段；`windowSeconds` / `spikeCapFactor` 是构建期参数，运行期传了也不生效；具体字段见[配置](./config.md) |
 | `pause(): void` | 暂停自动判定（手动接口不受影响） |
 | `resume(): void` | 恢复自动判定 |
 
@@ -67,7 +67,7 @@ import { thermal } from 'cc';
 
 | 接口 | 说明 |
 | :-- | :-- |
-| `onTierChange(cb: (index: number, tier: ThermalTier) => void): void` | 档位变化回调（自动、手动、恢复都会触发） |
+| `onTierChange(cb: (index: number, tier: ThermalTier, applied: ThermalTier) => void): void` | 档位变化回调（自动、手动、恢复都会触发）；`applied` 是杠杆真实落点，声明值不可达（低于地板或杠杆被禁用）时与 `tier` 不同 |
 | `onAction(cb: (event: ThermalActionEvent) => void): void` | 每次升/降档动作回调，含 `direction` / `lever` / `from` / `to` / `reason` |
 
 ## 必须知道的行为

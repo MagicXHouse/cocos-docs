@@ -34,11 +34,11 @@ The resolution lever only shrinks the render targets of **3D cameras**; Canvas /
 
 Failed upgrades back off exponentially, capped at **600 seconds** by default.
 
-After repeated failed probes in a heavy scene, recovery waits until the backoff expires even if the scene becomes lighter — this is intentional, to avoid repeated “upgrade then downgrade”. If recovery feels slow during testing, first check whether the controller is in a backoff period rather than assuming it is broken.
+After repeated failed probes in a heavy scene, recovery waits until the backoff expires even if the scene becomes lighter — this is intentional, to avoid repeated “upgrade then downgrade”. If recovery feels slow during testing, first check whether the controller is in a backoff period rather than assuming it is broken; lower `recoveryBackoffSeconds` (or the cap) to shorten it.
 
-## 7. The sampling window cannot be changed at runtime
+## 7. The sampling window and the spike cap cannot be changed at runtime
 
-`windowSeconds` is a controller construction parameter and can only be specified on the **first `enable()`**. Changing it with `setAutoPolicy({ windowSeconds })` at runtime **has no effect**; the controller must be rebuilt (next enable). Other policy fields can be changed at runtime.
+`windowSeconds` and `spikeCapFactor` are controller construction parameters and can only be specified on the **first `enable()`**. Changing them with `setAutoPolicy()` at runtime **has no effect**, and a later `enable()` does not rebuild the controller. Other policy fields can be changed at runtime.
 
 ## 8. Downgrading does not reduce heat on iOS
 

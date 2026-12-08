@@ -52,7 +52,7 @@ Two-axis shorthand (expanded automatically into an equivalent ladder):
 | `setScaleEnabled(enabled: boolean): void` | Turns the resolution lever on/off at runtime; disabling restores the original scale and FSR state |
 | `setFrameRateEnabled(enabled: boolean): void` | Turns the frame-rate lever on/off at runtime; disabling restores the original frame rate |
 | `setAutoMode(enabled: boolean): void` | Turns the automatic state machine on/off; auto mode rejects `setTier` / `stepDown` / `stepUp` and **does not** switch to manual automatically |
-| `setAutoPolicy(policy: ThermalAutoPolicy): void` | Changes the automatic policy; accepts a partial object. See [Configuration](./config.md) |
+| `setAutoPolicy(policy: ThermalAutoPolicy): void` | Changes the automatic policy; accepts a partial object. `windowSeconds` / `spikeCapFactor` are construction-time parameters and have no effect at runtime. See [Configuration](./config.md) |
 | `pause(): void` | Pauses automatic decisions (manual APIs are unaffected) |
 | `resume(): void` | Resumes automatic decisions |
 
@@ -67,7 +67,7 @@ Two-axis shorthand (expanded automatically into an equivalent ladder):
 
 | API | Description |
 | :-- | :-- |
-| `onTierChange(cb: (index: number, tier: ThermalTier) => void): void` | Tier-change callback (fires for automatic, manual and restore changes) |
+| `onTierChange(cb: (index: number, tier: ThermalTier, applied: ThermalTier) => void): void` | Tier-change callback (fires for automatic, manual and restore changes); `applied` is the lever's real landing point and differs from `tier` when the declared value is unreachable (below the floor or lever disabled) |
 | `onAction(cb: (event: ThermalActionEvent) => void): void` | Fires for every upgrade/downgrade action, with `direction` / `lever` / `from` / `to` / `reason` |
 
 ## Behaviors you must know

@@ -34,6 +34,7 @@ The `ctx` passed to `onApply(ctx)`:
 | `index` | `number` | Index of the tier being entered |
 | `previous` | `number` | Index of the tier before the change (may equal `index` on a re-apply) |
 | `tier` | `Readonly<ThermalTier>` | This tier's object after inheritance is expanded |
+| `applied` | `Readonly<ThermalTier>` | The lever's real landing point. Equals `tier` on a reachable tier; differs when the declared value is below the floor or the corresponding lever is disabled |
 | `reason` | `ThermalTierChangeReason` | Why the change happened (auto / manual / restore, etc.) |
 
 `onApply` means “**make the world look like this tier**”, not “switch from the previous tier”, so it must be idempotent: it runs again when an upgrade passes through this tier. Do not write `shadingScale` / `frameRate` here — that would desynchronize the tier index from the real state; the engine fields have already been applied by the ladder.

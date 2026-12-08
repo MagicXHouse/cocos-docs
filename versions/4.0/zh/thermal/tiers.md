@@ -34,6 +34,7 @@ thermal.setDowngradeLadder(
 | `index` | `number` | 正在进入的档位索引 |
 | `previous` | `number` | 变化前的档位索引（重复应用时可能与 `index` 相同） |
 | `tier` | `Readonly<ThermalTier>` | 这一档展开继承后的对象 |
+| `applied` | `Readonly<ThermalTier>` | 杠杆的真实落点。可达档位上与 `tier` 相同；声明值低于地板或对应杠杆被禁用时不同 |
 | `reason` | `ThermalTierChangeReason` | 变化原因（自动/手动/恢复等） |
 
 `onApply` 的语义是"**把世界设成本档该有的样子**"，不是"从上一档切过来"，所以它必须幂等：升档穿过某一档时它会再跑一次。不要在这里写 `shadingScale` / `frameRate`——那会让档位索引和真实状态脱节；引擎字段已经由阶梯应用完毕。

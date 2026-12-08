@@ -39,18 +39,23 @@
 
 [![降档回路](./images/flow-downgrade.png)](./images/flow-downgrade.png)
 
-*每 20 秒统计一次平均帧时间，超过预算的 10% 就降一档（先帧率、后分辨率），然后冷却 10 秒。
-单帧超过 3× 预算按 3× 记，超过 1 秒的假帧直接丢弃；两个杠杆都到底后不再动作，只保留告警。*
+*引擎每 1 秒评估一次；采样窗内攒够足够的前台样本后，用窗口平均值与当前帧时间预算比较，
+超出 `triggerPercent` 就降一档（先帧率、后分辨率），再按 `cooldownSeconds` 冷却。
+单帧样本按 `spikeCapFactor` 钳制，超长假帧（引擎固定阈值）直接丢弃；两个杠杆都到底后不再动作，
+只保留告警。具体默认值见[配置与策略参数](./config.md)。*
 
 **升档回路**
 
 [![升档回路](./images/flow-upgrade.png)](./images/flow-upgrade.png)
 
-*降档后静默 60 秒开始试探，升一档后观察 15 秒：仍超预算就撤销并退避（60→120→240→600 秒，默认值，可调），
-没超预算就保留。`enableAutoUpgrade` 默认关闭，引擎默认只降不升。*
+*降档后静默 `probeIntervalSeconds` 开始试探（从降档时刻起算，冷却期包含在内），
+升一档后观察 `recoveryProbeSeconds`：仍超预算就撤销并退避（从 `recoveryBackoffSeconds` 起、
+按失败次数翻倍，`recoveryBackoffMaxSeconds` 封顶），没超预算就保留。
+`enableAutoUpgrade` 默认关闭，引擎默认只降不升。*
 
-> 图里括号内均为默认值，对应 `ThermalAutoPolicy` 的字段名；除采样窗口外都可通过
-> `setAutoPolicy()` 在运行时调整。
+> 图里标注的是 `ThermalAutoPolicy` 的字段名；采样窗口（`windowSeconds`）和单帧钳制（`spikeCapFactor`）
+> 是构建期参数，运行时改不生效，其余字段可通过 `setAutoPolicy()` 调整。具体默认值以
+> [配置与策略参数](./config.md)为准。
 
 ## 下一步
 
